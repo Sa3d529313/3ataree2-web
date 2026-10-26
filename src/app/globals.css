@@ -1,0 +1,453 @@
+@import "tailwindcss";
+
+/* 3a Taree2 - flat fields of the brand's own colours, real photographs,
+   one shelf of cups. No gradients, glows, shadows, rules or eyebrows. */
+:root {
+  --teal: #006569;        /* the logo's background: hero strip, footer */
+  --teal-deep: #00474a;   /* a tone step down */
+  --ink: #0b3f41;         /* text on light grounds */
+  --cream: #f3e7d3;       /* paper */
+  --sand: #e3dbcf;        /* the counter */
+  --gold: #e9b872;        /* "COFFEE HOUSE": the one accent */
+  --neon: #ffd23f;
+  --logo-gold: #e4b84f; /* the gold the name is printed in on their teal cups */
+  --lid-bg: #e9dcc4;    /* the header: the beige of the takeaway bag's paper */
+  --night: #041718;     /* the cup's teal taken down to near-black: loader, scrollbar */
+  --on-teal: #f3e7d3;
+  --on-teal-dim: #c4dcd6; /* secondary text tinted from the teal, not grey */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+/* phones: the golds a little richer, so they don't read washed out */
+@media (max-width: 767px) {
+  :root { --gold: #f29c1f; --logo-gold: #eda40c; }
+  /* the hero photo a little richer too */
+  .bar-media { filter: saturate(1.3) contrast(1.04); }
+  /* the sign's glow in the same deeper gold */
+  .sign-lit { filter: drop-shadow(0 0 3px rgba(255, 190, 40, 0.9)) drop-shadow(0 0 12px rgba(237, 164, 12, 0.65)); }
+}
+
+@theme inline {
+  --color-teal: var(--teal);
+  --color-cream: var(--cream);
+  --color-gold: var(--gold);
+  --font-body: var(--font-readex);
+}
+
+* { box-sizing: border-box; }
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+
+html {
+  background: var(--teal);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+/* The page never moves sideways: nothing may stick out past the screen, the
+   wrappers clip anything that tries, and a sideways swipe at the end of a
+   carousel doesn't carry on into the page (phones bounce it otherwise). */
+body {
+  position: relative;
+  width: 100%;
+  overflow-x: clip; /* clip, not hidden: hidden would make the body its own scroller */
+  overscroll-behavior-x: none;
+  font-family: var(--font-readex), system-ui, sans-serif;
+  font-size: 18px;
+}
+
+main, footer { overflow-x: clip; }
+/* phones: the page rides over the footer, which waits stuck beneath it */
+@media (max-width: 767px) { main { position: relative; z-index: 1; } }
+/* a finger can only move the page up and down (and pinch-zoom); sideways
+   swipes work only inside the rows built to scroll sideways */
+body { touch-action: pan-y pinch-zoom; }
+.overflow-x-auto { overscroll-behavior-x: contain; touch-action: pan-x pan-y pinch-zoom; }
+
+/* Film grain, as part of a surface rather than the screen: it scrolls with
+   the thing it's on. Only some surfaces get it (the hero photo most, the teal
+   walls lightly) so the clean cream sections and product photos set it off.
+   .grain puts it on an element's own background, behind its content (the
+   element must be positioned); .grain-layer is a sheet laid over a photo. */
+:root {
+  /* dark-only film grain for light backgrounds: every pixel a warm near-black
+     at a low, varying strength, so the cream reads as grainy paper */
+  --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.16 0 0 0 0 0.12 0 0 0 0 0.08 0.75 0 0 0 -0.33'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.4' intercept='-0.7'/%3E%3CfeFuncG type='linear' slope='2.4' intercept='-0.7'/%3E%3CfeFuncB type='linear' slope='2.4' intercept='-0.7'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+.grain-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--grain) 0 0 / 245px;
+  opacity: 0.15;
+}
+/* the big headings look printed: their ink is broken up a little (see the
+   #ink filter in the layout) */
+.ink { filter: url(#ink); }
+
+/* Browser surfaces in the palette */
+::selection { background: var(--gold); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+/* the page scrollbar in the lid's espresso, with a thumb in the sign's gold */
+html { scrollbar-color: var(--logo-gold) var(--night); }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--night); }
+::-webkit-scrollbar-thumb { background: var(--logo-gold); border: 2px solid var(--night); }
+::-webkit-scrollbar-thumb:hover { background: var(--cream); }
+
+/* ---------- Type ---------- */
+.readex, .ar, .round { font-family: var(--font-readex), system-ui, sans-serif; }
+/* The hand-drawn caps from the product posts, English drink names only */
+.fun { font-family: var(--font-fun), "Boogaloo", system-ui, sans-serif; line-height: 0.9; }
+.display {
+  filter: url(#ink);
+  font-family: var(--font-readex), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 5.2vw, 4.6rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.statement {
+  font-family: var(--font-readex), system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* ---------- Grounds ---------- */
+.band-teal { background: var(--teal); color: var(--on-teal); }
+.band-deep { background: var(--teal-deep); color: var(--on-teal); }
+/* the light bands carry a dark grain (light grain disappears on cream), baked
+   into the background so it scrolls with the page */
+.band-cream { background: var(--grain-dark) 0 0 / 215px, var(--cream); color: var(--ink); }
+.band-sand { background: var(--grain-dark) 0 0 / 215px, var(--sand); color: var(--ink); }
+
+/* ---------- Brand marks (masked PNGs) ---------- */
+.mask-paint {
+  -webkit-mask: var(--mask) center / contain no-repeat;
+  mask: var(--mask) center / contain no-repeat;
+  background: currentColor;
+}
+.neon { filter: drop-shadow(0 0 10px rgba(255, 196, 60, 0.35)); }
+.neon-paint {
+  background: var(--neon);
+  -webkit-mask: var(--mask) center / contain no-repeat;
+  mask: var(--mask) center / contain no-repeat;
+}
+
+/* ---------- Controls ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 30px;
+  font-family: var(--font-readex), sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  transition: background-color 200ms ease, color 200ms ease, transform 160ms var(--ease-out);
+}
+.btn:active { transform: scale(0.97); }
+.btn-gold { background: var(--gold); color: var(--ink); }
+.btn-teal { background: var(--teal); color: var(--cream); }
+.btn-line { box-shadow: inset 0 0 0 2px currentColor; }
+@media (hover: hover) and (pointer: fine) {
+  .btn-gold:hover { background: var(--cream); }
+  .btn-teal:hover { background: var(--teal-deep); }
+  .btn-line:hover { background: var(--cream); color: var(--ink); box-shadow: none; }
+}
+
+/* text link: underline offset from the palette */
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  transition: text-decoration-color 0.2s ease;
+}
+.link:hover { text-decoration-color: currentColor; }
+
+.nav-link { position: relative; }
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 50%;
+  bottom: -6px;
+  height: 2px;
+  background: currentColor;
+  transition: inset-inline 0.3s cubic-bezier(0.22, 0.9, 0.36, 1);
+}
+.nav-link:hover::after, .nav-link[aria-current]::after { inset-inline: 0; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-best { background: var(--teal); color: var(--cream); }
+.badge-new { background: var(--gold); color: var(--ink); }
+.badge-summer { background: var(--neon); color: var(--ink); }
+
+/* ---------- The hero: the bar, full screen, closing into a window ---------- */
+/* one number, --e (1 full screen, 0 framed), set from the scroll position.
+   Hero.tsx also sets the framed window's insets (--t/--s/--b) and the move
+   that ends on the cup (--ox/--oy origin, --tx/--ty shift, --zs zoom); the
+   values here are only first-paint fallbacks */
+.bar-stage {
+  --e: 1;
+  --t: calc(84px + 5svh + 220px);
+  --s: 6vw;
+  --b: 6svh;
+  --ox: 50%;
+  --oy: 50%;
+  --tx: 0px;
+  --ty: 0px;
+  --zs: 1;
+}
+@media (min-width: 768px) {
+  .bar-stage { --t: calc(104px + 5svh + 150px); --s: 10vw; --b: 8svh; }
+}
+.bar-window {
+  clip-path: inset(
+    calc(var(--t) * (1 - var(--e))) calc(var(--s) * (1 - var(--e)))
+    calc(var(--b) * (1 - var(--e))) calc(var(--s) * (1 - var(--e)))
+  );
+}
+.bar-media {
+  transform-origin: var(--ox) var(--oy);
+  transform:
+    translate(calc(var(--tx) * (1 - var(--e))), calc(var(--ty) * (1 - var(--e))))
+    scale(calc(1 + (var(--zs) - 1) * (1 - var(--e))));
+}
+.bar-scrim { opacity: clamp(0, calc((var(--e) - 0.4) * 2.5), 1); }
+.bar-copy {
+  opacity: clamp(0, calc((var(--e) - 0.55) * 3), 1);
+  transform: translateY(calc((1 - var(--e)) * -30px));
+}
+.bar-after {
+  opacity: clamp(0, calc((0.6 - var(--e)) * 2.5), 1);
+  transform: translateY(calc(var(--e) * 24px));
+  will-change: opacity, transform; /* its own layer, so phones don't repaint it each frame */
+  backface-visibility: hidden;
+}
+.bar-stage:not([data-open]) .bar-copy,
+.bar-stage[data-open] .bar-after { pointer-events: none; }
+
+/* ---------- A day on the road ---------- */
+/* each moment's screen gets --q from the scroll position: 0 as its top meets
+   the bottom of the window, about 0.5 when it fills the window, 1 as it
+   leaves at the top. The side road gets --p (0 morning, 1 night). */
+/* in the card, --pos is where you are in the day (0 … 5); the moments slide
+   up as one layer, and moment i's --q follows from it */
+.day-track {
+  transform: translate3d(0, calc(var(--pos, 0) * -1 * var(--card-h)), 0);
+  will-change: transform;
+}
+.day-panel { --q: clamp(0, calc((1 + var(--pos, 0) - var(--i, 0)) / 2), 1); }
+.day-photo, .day-media, .day-title, .day-words { will-change: transform; }
+/* the words rise in as the screen arrives */
+.day-words {
+  opacity: clamp(0, calc((var(--q) - 0.14) * 5), 1);
+  transform: translateY(calc((1 - clamp(0, calc((var(--q) - 0.1) * 4), 1)) * 48px));
+}
+/* the title drifts across the screen as you pass it, right to left */
+.day-title { --drift: 6vw; transform: translateX(calc((var(--q) - 0.5) * -1 * var(--drift))); }
+@media (min-width: 768px) { .day-title { --drift: 10vw; } }
+/* the photo opens upward from its bottom edge, and drifts slower than the page */
+.day-photo { clip-path: inset(calc((1 - clamp(0, calc(var(--q) * 2.6), 1)) * 100%) 0 0 0); }
+.day-media { transform: translateY(calc((var(--q) - 0.5) * -14%)) scale(1.18); }
+.day-media-crop { transform-origin: 50% 12%; transform: translateY(calc((var(--q) - 0.5) * -10%)) scale(1.34); }
+/* the side road: a piece between each pair of stops, kept 6px clear of the
+   dots; piece k fills with gold as you travel from stop k to stop k+1 */
+.day-seg {
+  position: relative;
+  flex: 1 1 0;
+  width: 3px;
+  margin-block: 6px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--cream) 22%, transparent);
+  overflow: hidden;
+}
+.day-seg-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  transform-origin: top;
+  transform: scaleY(clamp(0, calc(var(--pos, 0) - var(--k)), 1));
+}
+/* the road comes in from nothing above the first stop, and runs out below the last */
+.day-seg-in, .day-seg-out { flex-basis: 0; flex-grow: 0.7; }
+.day-seg-in { margin-top: 0; background: linear-gradient(to bottom, transparent, var(--gold)); }
+.day-seg-out { margin-bottom: 0; background: linear-gradient(to bottom, color-mix(in oklab, var(--cream) 22%, transparent), transparent); }
+@keyframes day-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+.day-nudge { animation: day-nudge 1.6s var(--ease-in-out) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .day-words, .day-title { opacity: 1; transform: none; }
+  .day-photo { clip-path: none; }
+  .day-nudge { animation: none; }
+  .day-media { transform: scale(1.1); }
+}
+
+/* the footer is about as tall as the name in its middle, with room above and
+   below; the curtain wrapper and the pinned footer share this height */
+.foot-mark { width: clamp(240px, 28vw, 440px); }
+@media (min-width: 768px) {
+  .foot-h { height: calc(clamp(240px, 28vw, 440px) * 0.5185 + 2 * clamp(64px, 10svh, 112px) + 44px); }
+}
+
+/* where the lid's bottom edge is right now, for things that stick under it */
+:root { --lid: 84px; }
+@media (min-width: 768px) { :root { --lid: 104px; } }
+:root[data-lid-hidden] { --lid: 0px; }
+
+/* the strap between sections drifts slowly sideways, on its own layer */
+@keyframes strap-run { to { transform: translate3d(-50%, 0, 0); } }
+.strap-run { animation: strap-run 60s linear infinite; will-change: transform; }
+.strap-run-back { animation-direction: reverse; }
+/* how far apart the two straps end up at the far edge of the screen */
+[data-strap] { --strap-far: 34px; }
+@media (min-width: 768px) { [data-strap] { --strap-far: 46px; } }
+/* fixed angles for browsers without CSS trig (older phones), then the exact one */
+.strap-up { rotate: -7.5deg; }
+.strap-down { rotate: 7.5deg; }
+@media (min-width: 768px) { .strap-up { rotate: -2.7deg; } .strap-down { rotate: 2.7deg; } }
+@supports (rotate: atan2(1px, 1px)) {
+  .strap-up { rotate: atan2(calc(-1 * var(--strap-far)), 68vw); }
+  .strap-down { rotate: atan2(var(--strap-far), 68vw); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strap-run { animation: none; }
+}
+
+/* The name in the lid as a gold neon sign with a fault: always lit, but it
+   flickers now and then over a 12-second loop. Only the glowing layer's opacity changes, so it's cheap
+   and smooth; the unlit tube stays faintly visible underneath. */
+.sign-lit {
+  filter: drop-shadow(0 0 3px rgba(255, 214, 120, 0.85)) drop-shadow(0 0 12px rgba(228, 184, 79, 0.6));
+  animation: sign-fault 12s linear infinite;
+  will-change: opacity;
+}
+/* always lit; it just catches now and then: a short burst of quick drops,
+   a longer steady stretch, one lone blink, and so on — never staying off */
+@keyframes sign-fault {
+  0%, 30% { opacity: 1; }
+  30.5% { opacity: 0.15; } 31% { opacity: 1; }
+  31.4% { opacity: 0.25; } 32% { opacity: 0.95; }
+  32.4% { opacity: 0.1; } 33.2% { opacity: 1; }
+  58% { opacity: 1; }
+  58.4% { opacity: 0.3; } 59% { opacity: 1; }
+  82% { opacity: 1; }
+  82.4% { opacity: 0.2; } 82.8% { opacity: 0.9; }
+  83.5% { opacity: 0.4; } 84.5% { opacity: 1; }
+  100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sign-lit { animation: none; }
+}
+
+/* the loading screen: the sign flickering on, then everything fades out */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--night);
+  transition: opacity 1s var(--ease-out), visibility 1s;
+  /* a fallback in case scripts never run */
+  animation: loader-away 1s 7s forwards;
+}
+/* the logo goes first, then the screen a beat later */
+.loader-mark { transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out); }
+.loader-out .loader-mark { opacity: 0; transform: scale(0.96); }
+.loader-out { opacity: 0; visibility: hidden; pointer-events: none; transition-delay: 0.5s; }
+@keyframes loader-away { to { opacity: 0; visibility: hidden; } }
+.loader-lit {
+  animation: loader-flicker 2s linear both;
+}
+@keyframes loader-flicker {
+  0%, 12% { opacity: 0; }
+  14% { opacity: 0.9; } 17% { opacity: 0.1; }
+  26% { opacity: 1; } 29% { opacity: 0.2; } 31% { opacity: 0.85; } 34% { opacity: 0.15; }
+  46% { opacity: 1; } 48% { opacity: 0.55; } 51%, 100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-lit { animation: none; }
+}
+
+/* the nav is a beige lid with teal on it, ridged along its rim; past the
+   hero it turns to night with cream and gold on it. Its colours are typed
+   properties so they glide from one to the other with the background. */
+@property --lid-fg { syntax: "<color>"; inherits: true; initial-value: #006569; }
+@property --lid-accent { syntax: "<color>"; inherits: true; initial-value: #006569; }
+@property --lid-text { syntax: "<color>"; inherits: true; initial-value: #0b3f41; }
+@property --lid-ridge { syntax: "<color>"; inherits: true; initial-value: #c9b896; }
+.lid {
+  --lid-fg: var(--teal);
+  --lid-accent: var(--teal);
+  --lid-text: var(--ink);
+  --lid-ridge: #c9b896;
+  background-color: var(--lid-bg);
+  color: var(--lid-fg);
+  box-shadow: 0 6px 18px rgba(40, 28, 10, 0.08);
+  transition:
+    transform 0.3s var(--ease-in-out),
+    background-color 0.7s var(--ease-in-out),
+    box-shadow 0.7s var(--ease-in-out),
+    --lid-fg 0.7s var(--ease-in-out),
+    --lid-accent 0.7s var(--ease-in-out),
+    --lid-text 0.7s var(--ease-in-out),
+    --lid-ridge 0.7s var(--ease-in-out);
+}
+/* the same dark grain as the light sections, on the beige lid only: it fades
+   away as the lid turns to night */
+.lid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--grain-dark) 0 0 / 215px;
+  transition: opacity 0.7s var(--ease-in-out);
+}
+.lid-dark::before { opacity: 0; }
+.lid-dark {
+  --lid-fg: var(--cream);
+  --lid-accent: var(--logo-gold);
+  --lid-text: var(--cream);
+  --lid-ridge: #0f3234;
+  background-color: var(--night);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0);
+}
+.lid::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--lid-ridge) 0 3px, transparent 3px 14px);
+}
+
+/* Social posts carry a caption band at the bottom: zoom from the top so it
+   stays out of frame */
+.post-crop { transform: scale(1.18); transform-origin: 50% 12%; }
+
+/* Photos lift slightly on hover: feedback, not decoration */
+.zoom img { transition: transform 600ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .zoom:hover img { transform: scale(1.04); }
+  .zoom:hover img.post-crop { transform: scale(1.23); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoom img { transition: none; }
+}
