@@ -838,3 +838,21 @@ html { scrollbar-color: var(--logo-gold) var(--night); }
 @media (prefers-reduced-motion: reduce) {
   .zoom img { transition: none; }
 }
+
+/* ---------- From our page: the reel that drifts by itself ---------- */
+/* two identical sets side by side; sliding by exactly one set (-50%) and
+   starting over is seamless. Each set carries its own trailing gap. */
+@keyframes reel-run { to { transform: translate3d(-50%, 0, 0); } }
+.reel__track { display: flex; width: max-content; animation: reel-run 90s linear infinite; will-change: transform; }
+.reel__set { display: flex; gap: 12px; padding-right: 12px; }
+.reel__card { display: block; flex: none; width: 64vw; max-width: 300px; }
+@media (min-width: 768px) {
+  .reel__track { animation-duration: 110s; }
+  .reel__set { gap: 20px; padding-right: 20px; }
+  .reel__card { width: clamp(280px, 24vw, 380px); max-width: none; }
+}
+@media (hover: hover) { .reel:hover .reel__track { animation-play-state: paused; } }
+@media (prefers-reduced-motion: reduce) {
+  .reel { overflow-x: auto; }
+  .reel__track { animation: none; }
+}
