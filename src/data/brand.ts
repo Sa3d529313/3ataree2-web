@@ -45,11 +45,11 @@ export const branches = groups.map((g) => ({
 export const branchCount = groups.reduce((n, g) => n + g.places.length, 0);
 
 export const navLinks = [
-  { href: "/", ar: "الرئيسية" },
-  { href: "/menu", ar: "المنيو" },
-  { href: "/gallery", ar: "المعرض" },
-  { href: "/about", ar: "قصتنا" },
-  { href: "/#visit", ar: "فروعنا" },
+  { href: "/", ar: "الرئيسية", en: "Home" },
+  { href: "/menu", ar: "المنيو", en: "Menu" },
+  { href: "/gallery", ar: "المعرض", en: "Gallery" },
+  { href: "/about", ar: "قصتنا", en: "About" },
+  { href: "/#visit", ar: "فروعنا", en: "Branches" },
 ];
 
 // Their own post captions — the voice of the brand.

@@ -51,6 +51,28 @@ export function Wordmark(props: { paint?: Paint; className?: string; flicker?: b
   return <Mask {...props} src="/brand/wordmark.png" ratio={1294 / 671} paint={props.paint ?? "white"} label="ع الطريق" />;
 }
 
+/** A piece of the real logo lettering, painted as a mask so it takes the
+    current text colour and sizes like text (1em tall, width from its ratio). */
+export function Lettering({ file, ratio, label, className = "" }: { file: string; ratio: number; label?: string; className?: string }) {
+  return (
+    <span
+      className={`lettering ${className}`}
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      style={{ "--wm": `url(${withBase(file)})`, aspectRatio: String(ratio) } as React.CSSProperties}
+    />
+  );
+}
+/** The name, ع الطريق, from their logo */
+export const NameAr = (p: { className?: string; label?: string }) => <Lettering file="/brand/wordmark.png" ratio={1294 / 671} label={p.label ?? "ع الطريق"} className={p.className} />;
+/** "COFFEE HOUSE", the logo's own letters */
+export const CoffeeHouse = (p: { className?: string; label?: string }) => <Lettering file="/brand/coffee-house.png" ratio={1026 / 77} label={p.label ?? "Coffee House"} className={p.className} />;
+/** "COFFEE" alone, for the hero */
+export const CoffeeWord = (p: { className?: string; label?: string }) => <Lettering file="/brand/coffee.png" ratio={494 / 77} label={p.label ?? "Coffee"} className={p.className} />;
+/** The brand symbol: the ع from the name, standing alone */
+export const Ain = (p: { className?: string; label?: string }) => <Lettering file="/brand/ain.png" ratio={1} label={p.label} className={p.className} />;
+
 /** Hand-written slogan "معك بكل طريق". */
 export function Slogan(props: { paint?: Paint; className?: string }) {
   return <Mask {...props} src="/brand/slogan.svg" ratio={455 / 110} paint={props.paint ?? "cream"} label="معك بكل طريق" />;

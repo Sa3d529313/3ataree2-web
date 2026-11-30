@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Readex_Pro, Boogaloo } from "next/font/google";
+import { Alexandria, Archivo, Fraunces, Montserrat } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -7,21 +7,19 @@ import Loader from "@/components/Loader";
 import { brand, branches } from "@/data/brand";
 import { withBase } from "@/lib/base";
 
-// Two faces: Readex Pro for everything (Arabic + Latin), Boogaloo only for the
-// English drink names — the hand-drawn caps printed on every product post.
-const readex = Readex_Pro({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-readex",
-  display: "swap",
-});
-
-const fun = Boogaloo({
-  weight: "400",
+// Alexandria for Arabic and the main UI; Archivo (with its width axis) for
+// English, prices and big display type; Fraunces italic for the quiet English
+// second voice; Montserrat only for the small credit line in the footer.
+const alexandria = Alexandria({ subsets: ["arabic", "latin"], variable: "--font-ar", display: "swap" });
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
+const fraunces = Fraunces({
   subsets: ["latin"],
-  variable: "--font-fun",
+  style: ["normal", "italic"],
+  axes: ["SOFT", "opsz"],
+  variable: "--font-fraunces",
   display: "swap",
 });
+const montserrat = Montserrat({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-montserrat", display: "swap" });
 
 const siteDescription =
   "ع الطريق Coffee House — معك بكل طريق. قهوة، اسبرسو، ميلك شيك، موهيتو وسموذي بفروعنا في نابلس وبيرزيت وجنين. 3a Taree2 Coffee House — coffee, milkshakes, mojitos and smoothies on the go, with branches in Nablus, Birzeit and Jenin.";
@@ -84,10 +82,10 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
-      className={`${readex.variable} ${fun.variable}`}
+      className={`${alexandria.variable} ${archivo.variable} ${fraunces.variable} ${montserrat.variable}`}
     >
       <head>
-        <meta name="theme-color" content="#e9dcc4" />
+        <meta name="theme-color" content="#f4eee2" />
         {/* the lit and unlit sign, needed first thing by the loading screen */}
         <link rel="preload" href={withBase("/brand/sign-dim.png")} as="image" />
         <link rel="preload" href={withBase("/brand/sign-lit.png")} as="image" />

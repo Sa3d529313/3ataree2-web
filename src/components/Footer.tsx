@@ -1,4 +1,6 @@
-import { Wordmark } from "@/components/Brand";
+import { Ain, CoffeeHouse, NameAr } from "@/components/Brand";
+import Btn from "@/components/Btn";
+import Flow from "@/components/Flow";
 import { brand, navLinks } from "@/data/brand";
 import { withBase } from "@/lib/base";
 
@@ -43,55 +45,82 @@ const socials = [
   { href: brand.threads, label: "ثريدز", Icon: ThreadsIcon },
 ];
 
-// The close: the name in the middle, the site on one side of it and the shop
-// on the other. It sits pinned under the page and the page slides off it like
-// a curtain. On wide screens it's fixed inside a clipped wrapper of the same
-// height; on phones, where its height follows its stacked content, it sticks
-// to the bottom of the screen beneath the page instead (the wrapper steps
-// aside so the footer can stick against the whole page).
+// The close, on deep teal with a dark living gradient fading in from the top:
+// the name huge in its own lettering, a glass card with the slogan and the
+// order button, three columns of links, and the credit bar. It waits stuck at
+// the bottom of the screen beneath the page, which slides off it like a curtain.
 export default function Footer() {
+  const year = new Date().getFullYear();
   return (
-    <div className="foot-h relative max-md:contents md:[clip-path:inset(0)]">
-      <footer className="band-teal foot-h relative flex flex-col max-md:sticky max-md:bottom-0 max-md:z-0 md:fixed md:inset-x-0 md:bottom-0">
-        <div className="mx-auto grid w-full max-w-[1400px] flex-1 items-center gap-12 px-6 pb-8 pt-20 md:grid-cols-[1fr_auto_1fr] md:gap-16 md:px-10 md:py-0">
-          {/* the site */}
-          <nav className="order-2 flex flex-wrap justify-center gap-x-5 gap-y-1 md:order-none md:flex-col md:items-start md:gap-1">
-            {navLinks.map((l) => (
-              <a key={l.href} href={withBase(l.href)} className="nav-link py-1.5 text-[16px] font-medium md:text-[18px]">{l.ar}</a>
-            ))}
-          </nav>
+    <div className="contents">
+      <footer className="footer">
+        <Flow tone="dark" speed={0.1} className="footer__flow" />
+        <div className="container footer__inner">
+          <div className="footer__brand">
+            <NameAr className="footer__name" />
+            <CoffeeHouse className="footer__sub" />
+          </div>
 
-          <a href={withBase("/")} aria-label="ع الطريق، الرئيسية" className="order-1 block md:order-none">
-            <Wordmark paint="cup" className="foot-mark mx-auto" />
-          </a>
+          <div className="footer__top">
+            <div className="glass footer__card">
+              <span className="footer__badge"><Ain /></span>
+              <p className="footer__slogan">
+                معك <span>بكل طريق</span>
+                <em className="en" lang="en">With you, every road.</em>
+              </p>
+              <Btn href={brand.order} external variant="cream">اطلب من Yummy</Btn>
+            </div>
 
-          {/* the shop */}
-          <div className="order-3 flex flex-col items-center gap-1 text-center text-[18px] md:order-none md:items-end md:text-left">
-            <p className="py-1.5 text-[var(--on-teal-dim)]">{brand.city}</p>
-            <a href={brand.phoneHref} dir="ltr" className="link py-1.5 font-semibold">{brand.phone}</a>
-            <a href={withBase("/#visit")} className="link py-1.5">فروعنا ومواقعها</a>
-            <a href={brand.order} target="_blank" rel="noopener noreferrer" className="link py-1.5 font-semibold text-[var(--gold)]">اطلب أونلاين من <span dir="ltr">Yummy</span></a>
-            <ul className="mt-3 flex gap-3">
-              {socials.map(({ href, label, Icon }) => (
-                <li key={label}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    className="grid h-11 w-11 place-items-center bg-[var(--cream)]/10 transition-colors hover:bg-[var(--gold)] hover:text-[var(--ink)]"
-                  >
-                    <Icon className="h-5 w-5" />
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <div className="footer__cols">
+              <div>
+                <h3>تصفّح <em className="en" lang="en">Browse</em></h3>
+                <ul>
+                  {navLinks.map((l) => (
+                    <li key={l.href}><a href={withBase(l.href)}>{l.ar}</a></li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3>زورنا <em className="en" lang="en">Visit</em></h3>
+                <ul>
+                  <li>{brand.city}</li>
+                  <li><a href={brand.phoneHref}><bdi dir="ltr">{brand.phone}</bdi></a></li>
+                  <li><a href={withBase("/#visit")}>فروعنا ومواقعها</a></li>
+                  <li><a href={brand.order} target="_blank" rel="noopener noreferrer">اطلب أونلاين من <bdi dir="ltr">Yummy</bdi></a></li>
+                </ul>
+              </div>
+              <div>
+                <h3>تابعنا <em className="en" lang="en">Follow</em></h3>
+                <ul>
+                  {socials.map(({ href, label, Icon }) => (
+                    <li key={label}>
+                      <a href={href} target="_blank" rel="noopener noreferrer" className="footer__social">
+                        <Icon className="h-4 w-4" />
+                        {label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div className="obz-bar footer__bottom" dir="ltr" lang="en">
+            <p className="obz-legal">© {year} 3a Taree2 Coffee House · Palestine · All rights reserved.</p>
+            <a className="obz-credit" href="https://obzervo.github.io/" target="_blank" rel="noopener noreferrer">
+              <span>Designed &amp; built by</span>
+              <svg className="obz-mark" viewBox="676 525 580 526" aria-hidden="true">
+                <g fill="none" stroke="currentColor" strokeWidth="177" strokeLinecap="round">
+                  <path d="M873.5 613.5H1059.5" />
+                  <path d="M764 801L858 963" />
+                  <path d="M1168 801L1074 963" />
+                </g>
+              </svg>
+              <b>Obzervo</b>
+            </a>
+            <p className="obz-legal">With you, every road.</p>
           </div>
         </div>
-
-        <p dir="ltr" className="mx-auto w-full max-w-[1400px] px-6 pb-6 pt-6 text-center text-[13px] md:pt-0 md:text-left text-[var(--on-teal-dim)] md:px-10">
-          © {new Date().getFullYear()} 3a Taree2 Coffee House, {brand.cityEn}
-        </p>
       </footer>
     </div>
   );

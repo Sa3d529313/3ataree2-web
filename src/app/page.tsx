@@ -4,7 +4,6 @@ import Categories from "@/components/Categories";
 import SignatureDrinks from "@/components/SignatureDrinks";
 import Strap from "@/components/Strap";
 import Story from "@/components/Story";
-import DayOnTheRoad from "@/components/DayOnTheRoad";
 import InstaStrip from "@/components/InstaStrip";
 import Visit from "@/components/Visit";
 import Footer from "@/components/Footer";
@@ -21,7 +20,6 @@ export default function Home() {
         <Strap />
         <SignatureDrinks />
         <Story />
-        <DayOnTheRoad />
         <InstaStrip />
         <Visit />
       </main>

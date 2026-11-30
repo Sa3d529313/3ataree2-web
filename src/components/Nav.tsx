@@ -2,141 +2,96 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Wordmark } from "@/components/Brand";
+import { useLenis } from "lenis/react";
+import { CoffeeHouse, NameAr } from "@/components/Brand";
+import Awning from "@/components/Awning";
+import Btn from "@/components/Btn";
 import { brand, navLinks } from "@/data/brand";
 import { withBase } from "@/lib/base";
 
+// The header, in English and left-to-right like a shop sign: the name on the left, the pages in the middle, "Order on Yummy" on the
+// right. Over the home hero it is see-through with white type; once you scroll
+// past 60px (and always on the other pages) it turns to cream glass with the
+// black awning strip dropping in underneath. On narrow screens the links fold
+// into a round menu button that opens a full-screen deep-teal menu.
 export default function Nav() {
   const pathname = usePathname();
-  const [hidden, setHidden] = useState(false);
-  const [dark, setDark] = useState(false);
+  const home = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const lenis = useLenis();
+  const solid = !home || scrolled || open;
 
-  // The lid starts beige and turns to night once you're past the opening:
-  // on the home page, when the hero's scroll animation has played out and the
-  // page starts moving on; elsewhere, as soon as you scroll.
   useEffect(() => {
-    const at = () => {
-      const hero = document.querySelector<HTMLElement>("[data-hero]");
-      return hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight : 40;
-    };
-    const onScroll = () => setDark(window.scrollY >= at() - 1);
+    const onScroll = () => setScrolled(window.scrollY > 60);
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
-
-  // The lid stays put through the opening of the page; on the home page it
-  // only starts lifting away once you reach the best sellers (الأكثر طلباً),
-  // elsewhere after the first screen. Past that point it lifts away while you
-  // keep scrolling down and drops back after a deliberate scroll up.
-  useEffect(() => {
-    const from = () => {
-      const drinks = document.getElementById("drinks");
-      return drinks ? drinks.getBoundingClientRect().top + window.scrollY - 120 : window.innerHeight * 0.8;
-    };
-    let last = window.scrollY;
-    let turnAt = last; // where the current scroll direction began
-    let dir = 0;
-    let hide = false;
-    const onScroll = () => {
-      const y = window.scrollY;
-      const d = Math.sign(y - last);
-      if (!d) return;
-      if (d !== dir) {
-        dir = d;
-        turnAt = last;
-      }
-      last = y;
-      const travelled = Math.abs(y - turnAt);
-      let next = hide;
-      if (y < from()) next = false;
-      else if (dir > 0 && travelled > 40) next = true;
-      else if (dir < 0 && travelled > 60) next = false;
-      if (next === hide) return;
-      hide = next;
-      setHidden(hide);
-      // sticky bars further down the page (the menu tabs) follow the lid's edge
-      document.documentElement.toggleAttribute("data-lid-hidden", hide);
-    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // the page holds still while the menu is open (never overflow:hidden on html)
+  useEffect(() => {
+    if (open) lenis?.stop();
+    else lenis?.start();
+  }, [open, lenis]);
+
   const isCurrent = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href) && !href.includes("#"));
+  const links = navLinks.filter((l) => l.href !== "/");
 
   return (
-    <header
-      className={`lid fixed inset-x-0 top-0 z-50 ${dark ? "lid-dark" : ""} ${
-        hidden && !open ? "-translate-y-[calc(100%+8px)]" : ""
-      }`}
-    >
-      <div className="mx-auto flex h-[84px] max-w-[1400px] items-center justify-between px-6 md:h-[104px] md:px-10">
-        {/* the name in the cup's teal on the beige lid; on the night lid it
-            becomes the gold neon sign (unlit tube under, flickering light over) */}
-        <a href={withBase("/")} aria-label="ع الطريق — الرئيسية" className="relative block w-[96px] md:w-[124px]">
-          <span className={`block transition-opacity duration-700 ${dark ? "opacity-0" : "opacity-100"}`}>
-            <Wordmark paint="teal" className="w-full" />
-          </span>
-          <span className={`absolute inset-0 transition-opacity duration-700 ${dark ? "opacity-100" : "opacity-0"}`} aria-hidden="true">
-            <Wordmark paint="cup" className="w-full opacity-30" />
-            <span className="sign-lit absolute inset-0">
-              <Wordmark paint="cup" className="w-full" />
-            </span>
+    <header className={`nav ${solid ? "nav--solid" : ""} ${open ? "nav--open" : ""}`} dir="ltr">
+      <div className="nav__bar">
+        <a href={withBase("/")} className="nav__brand" aria-label="ع الطريق Coffee House, home">
+          <span className="nav__lockup">
+            <NameAr className="nav__name" label="" />
+            <CoffeeHouse className="nav__sub" label="" />
           </span>
         </a>
 
-        <nav className="hidden items-center gap-10 lg:flex">
-          {navLinks.map((l) => (
-            <a
-              key={l.href}
-              href={withBase(l.href)}
-              aria-current={isCurrent(l.href) ? "page" : undefined}
-              className="nav-link readex text-[18px] font-medium text-[var(--lid-fg)]"
-            >
-              {l.ar}
+        <nav className="nav__links" aria-label="Main">
+          {links.map((l) => (
+            <a key={l.href} href={withBase(l.href)} aria-current={isCurrent(l.href) ? "page" : undefined} lang="en" className="en">
+              {l.en}
             </a>
           ))}
         </nav>
 
-        <div className="flex items-center gap-6">
-          <a href={brand.phoneHref} dir="ltr" className="round hidden text-[16px] font-bold tracking-wide text-[var(--lid-accent)] md:block">
-            {brand.phone}
-          </a>
+        <div className="nav__end">
+          <Btn href={brand.order} external variant={solid ? "green" : "cream"} className="nav__cta">
+            Order on Yummy
+          </Btn>
           <button
-            aria-label="القائمة"
+            type="button"
+            className="nav__toggle"
+            aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             onClick={() => setOpen((s) => !s)}
-            className="grid h-10 w-10 place-items-center lg:hidden"
           >
-            {/* two bars stacked 8px apart; open, each moves 4px to the centre and turns 45°, so they cross at a right angle */}
-            <span className="relative block h-[10px] w-6">
-              <span className={`absolute inset-x-0 top-0 block h-[2px] bg-[var(--lid-fg)] transition-transform duration-300 ${open ? "translate-y-[4px] rotate-45" : ""}`} />
-              <span className={`absolute inset-x-0 bottom-0 block h-[2px] bg-[var(--lid-fg)] transition-transform duration-300 ${open ? "-translate-y-[4px] -rotate-45" : ""}`} />
-            </span>
+            <span />
+            <span />
           </button>
         </div>
       </div>
 
-      {open && (
-        <nav className="flex flex-col items-center gap-7 px-6 pb-12 pt-6 lg:hidden">
+      {/* the awning drops in under the solid header */}
+      <div className="nav__awning">
+        <Awning />
+      </div>
+
+      {/* phones: the full-screen menu */}
+      <div className="nav__menu" dir="rtl" aria-hidden={!open}>
+        <nav className="nav__menu-links" aria-label="القائمة">
           {navLinks.map((l) => (
-            <a
-              key={l.href}
-              href={withBase(l.href)}
-              onClick={() => setOpen(false)}
-              className={`readex text-2xl font-semibold ${isCurrent(l.href) ? "text-[var(--lid-accent)] underline decoration-2 underline-offset-8" : "text-[var(--lid-text)]"}`}
-            >
-              {l.ar}
+            <a key={l.href} href={withBase(l.href)} onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}>
+              <span>{l.ar}</span>
+              <em className="en" lang="en">{l.en}</em>
             </a>
           ))}
-          <a href={brand.phoneHref} dir="ltr" className="round mt-2 font-bold text-[var(--lid-accent)]">{brand.phone}</a>
         </nav>
-      )}
+        <Btn href={brand.order} external variant="cream" onClick={() => setOpen(false)}>
+          اطلب من Yummy
+        </Btn>
+      </div>
     </header>
   );
 }
